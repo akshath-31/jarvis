@@ -27,6 +27,8 @@ function App() {
       {/* 3D Robot Avatar */}
       <Avatar assistantState={state} />
 
+      {/* JARVIS badge — covers Spline watermark at bottom-right */}
+      <div className="jarvis-brand-badge">J.A.R.V.I.S</div>
 
       {/* Glassmorphism Status Bar */}
       <div className="jarvis-status-bar">

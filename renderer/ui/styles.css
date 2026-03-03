@@ -3,9 +3,11 @@
    ============================================================ */
 
 /* --- Hide "Built with Spline" watermark -------------------- */
-.spline-canvas-wrap a[href*="spline.design"],
-.spline-canvas-wrap > div > a,
-.spline-canvas-wrap [style*="z-index"][style*="absolute"] a {
+/* Broaden scope so any Spline watermark link or badge is hidden */
+a[href*="spline.design"],
+a[href*="spline.io"],
+[data-spline-watermark],
+div[style*="z-index"][style*="absolute"] a {
   display: none !important;
   opacity: 0 !important;
   pointer-events: none !important;
@@ -276,6 +278,27 @@
   letter-spacing: 3px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.85);
+  user-select: none;
+}
+
+/* --- JARVIS Brand Badge (covers Spline watermark) ---------- */
+.jarvis-brand-badge {
+  position: fixed;
+  bottom: 52px;           /* sits just above the status bar   */
+  right: 12px;
+  min-width: 200px;       /* wider than the Spline badge      */
+  padding: 20px 28px;     /* taller box                       */
+  background: #000;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: "Orbitron", monospace;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 4px;
+  text-align: center;
+  text-transform: uppercase;
+  border-radius: 8px;
+  z-index: 9999;          /* above everything including Spline */
+  pointer-events: none;   /* don't block clicks beneath       */
   user-select: none;
 }
 

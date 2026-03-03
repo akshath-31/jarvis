@@ -25,18 +25,20 @@ export default function Avatar({ assistantState }) {
 
   // Remove "Built with Spline" watermark elements from the DOM entirely
   const removeSplineWatermark = useCallback(() => {
-    if (!containerRef.current) return;
-    // Find all anchor tags linking to spline.design
-    const links = containerRef.current.querySelectorAll('a[href*="spline"]');
+    const root = document.body || containerRef.current;
+    if (!root) return;
+
+    // Find all anchor tags linking to Spline
+    const links = root.querySelectorAll('a[href*="spline"]');
     links.forEach((el) => el.remove());
     // Also remove any element containing the watermark text
-    containerRef.current.querySelectorAll('div, span').forEach((el) => {
+    root.querySelectorAll('div, span').forEach((el) => {
       if (el.textContent && el.textContent.includes('Built with') && el.textContent.includes('Spline')) {
         el.remove();
       }
     });
     // Remove any logo img from spline
-    containerRef.current.querySelectorAll('img[src*="spline"], img[alt*="Spline"]').forEach((el) => {
+    root.querySelectorAll('img[src*="spline"], img[alt*="Spline"]').forEach((el) => {
       el.parentElement ? el.parentElement.remove() : el.remove();
     });
   }, []);
@@ -53,11 +55,13 @@ export default function Avatar({ assistantState }) {
 
   // MutationObserver to catch any watermark elements injected after load
   React.useEffect(() => {
-    if (!containerRef.current) return;
+    const target = document.body || containerRef.current;
+    if (!target) return;
+
     const observer = new MutationObserver(() => {
       removeSplineWatermark();
     });
-    observer.observe(containerRef.current, { childList: true, subtree: true });
+    observer.observe(target, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [removeSplineWatermark]);
 
