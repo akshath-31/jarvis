@@ -5,8 +5,8 @@
   "main": "main/main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "vite",
-    "build": "vite build"
+    "dev": "vite --config renderer/vite.config.js",
+    "build": "vite build --config renderer/vite.config.js"
   },
   "devDependencies": {
     "electron": "^34.0.0"
@@ -15,14 +15,13 @@
     "@picovoice/cheetah-node": "^3.0.1",
     "@picovoice/porcupine-node": "^4.0.2",
     "@picovoice/pvrecorder-node": "^1.2.8",
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.5.0",
+    "@splinetool/react-spline": "^4.1.0",
+    "@splinetool/runtime": "^1.12.61",
     "@vitejs/plugin-react": "^5.1.4",
     "axios": "^1.13.6",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "systeminformation": "^5.31.1",
-    "three": "^0.183.2",
     "vite": "^7.3.1"
   }
 }

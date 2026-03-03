@@ -1,21 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import Avatar from './Avatar';
+import './styles.css';
 
 function App() {
   const [state, setState] = useState('idle');
+
 
   useEffect(() => {
     if (window.jarvisAPI) {
       window.jarvisAPI.onAssistantStateChange((newState) => {
         setState(newState);
       });
+
     }
   }, []);
 
+  // Map state to human-readable label
+  const stateLabels = {
+    idle: 'Standing By',
+    listening: 'Listening',
+    thinking: 'Processing',
+  };
+
   return (
-    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'rgba(255, 255, 255, 0.8)' }}>
-      <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Avatar assistantState={state} />
+    <div className="jarvis-app">
+      {/* 3D Robot Avatar */}
+      <Avatar assistantState={state} />
+
+
+      {/* Glassmorphism Status Bar */}
+      <div className="jarvis-status-bar">
+        <div className={`status-indicator ${state}`} />
+        <span className="status-label">{stateLabels[state] || state}</span>
       </div>
     </div>
   );

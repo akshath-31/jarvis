@@ -1,42 +1,81 @@
-import React, { useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Sphere, MeshDistortMaterial } from '@react-three/drei';
+import React, { useState, useRef, Suspense, lazy, useCallback } from "react";
 
-function AnimatedSphere({ state }) {
-  const sphereRef = useRef();
+// Lazy-load the Spline component (~500KB+) per skill best practices
+const Spline = lazy(() => import("@splinetool/react-spline"));
 
-  useFrame(({ clock }) => {
-    // Basic pulse animation
-    const t = clock.getElapsedTime();
-    if (sphereRef.current) {
-      if (state === 'listening') {
-        sphereRef.current.scale.setScalar(1 + Math.sin(t * 10) * 0.1);
-      } else {
-        sphereRef.current.scale.setScalar(1 + Math.sin(t * 2) * 0.05);
-      }
-    }
-  });
+const SCENE_URL =
+  "https://prod.spline.design/9idkBnbsLFknI0c8/scene.splinecode";
 
-  // Change color based on assistant state
-  let color = '#007bff';
-  if (state === 'listening') color = '#28a745';
-  if (state === 'thinking') color = '#ffc107';
-
+/* ── Loading Screen ─────────────────────────────────────────── */
+function JarvisLoader() {
   return (
-    <Sphere ref={sphereRef} args={[1, 32, 32]}>
-      <MeshDistortMaterial color={color} attach="material" distort={0.5} speed={2} />
-    </Sphere>
+    <div className="jarvis-loader">
+      <div className="jarvis-loader-title">J.A.R.V.I.S</div>
+      <div className="jarvis-loader-subtitle">Initializing systems</div>
+      <div className="jarvis-loader-ring" />
+    </div>
   );
 }
 
+/* ── Main Avatar Component ──────────────────────────────────── */
 export default function Avatar({ assistantState }) {
+  const [sceneLoaded, setSceneLoaded] = useState(false);
+  const splineRef = useRef(null);
+  const containerRef = useRef(null);
+
+  // Remove "Built with Spline" watermark elements from the DOM entirely
+  const removeSplineWatermark = useCallback(() => {
+    if (!containerRef.current) return;
+    // Find all anchor tags linking to spline.design
+    const links = containerRef.current.querySelectorAll('a[href*="spline"]');
+    links.forEach((el) => el.remove());
+    // Also remove any element containing the watermark text
+    containerRef.current.querySelectorAll('div, span').forEach((el) => {
+      if (el.textContent && el.textContent.includes('Built with') && el.textContent.includes('Spline')) {
+        el.remove();
+      }
+    });
+    // Remove any logo img from spline
+    containerRef.current.querySelectorAll('img[src*="spline"], img[alt*="Spline"]').forEach((el) => {
+      el.parentElement ? el.parentElement.remove() : el.remove();
+    });
+  }, []);
+
+  const handleLoad = useCallback((app) => {
+    splineRef.current = app;
+    // Remove watermark immediately and after short delays (it can be injected late)
+    removeSplineWatermark();
+    setTimeout(removeSplineWatermark, 300);
+    setTimeout(removeSplineWatermark, 1000);
+    setTimeout(removeSplineWatermark, 2000);
+    setTimeout(() => setSceneLoaded(true), 200);
+  }, [removeSplineWatermark]);
+
+  // MutationObserver to catch any watermark elements injected after load
+  React.useEffect(() => {
+    if (!containerRef.current) return;
+    const observer = new MutationObserver(() => {
+      removeSplineWatermark();
+    });
+    observer.observe(containerRef.current, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [removeSplineWatermark]);
+
   return (
-    <div style={{ width: '400px', height: '400px' }}>
-      <Canvas>
-        <ambientLight intensity={0.5} />
-        <directionalLight position={[2, 2, 2]} intensity={1} />
-        <AnimatedSphere state={assistantState} />
-      </Canvas>
+    <div className="avatar-scene-container" ref={containerRef}>
+      {/* Loader — fades out when scene is ready */}
+      <div className={`jarvis-loader ${sceneLoaded ? "hidden" : ""}`}>
+        <JarvisLoader />
+      </div>
+
+      {/* 3D Scene */}
+      <div
+        className={`spline-canvas-wrap ${sceneLoaded ? "loaded" : "loading"}`}
+      >
+        <Suspense fallback={null}>
+          <Spline scene={SCENE_URL} onLoad={handleLoad} />
+        </Suspense>
+      </div>
     </div>
   );
 }

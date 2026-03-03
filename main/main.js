@@ -18,6 +18,7 @@ function createWindow() {
       preload: path.join(__dirname, "../preload/preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
+      webSecurity: false, // Required: allows Spline CDN fetches from file:// origin
     },
   });
 
@@ -25,6 +26,48 @@ function createWindow() {
   // mainWindow.setIgnoreMouseEvents(true, { forward: true });
 
   mainWindow.loadFile(path.join(__dirname, "../dist/renderer/index.html"));
+
+  // Remove "Built with Spline" watermark after page loads
+  mainWindow.webContents.on('did-finish-load', () => {
+    // Inject CSS to hide any Spline watermark (nuclear option)
+    mainWindow.webContents.insertCSS(`
+      a[href*="spline.design"],
+      div[style*="z-index"][style*="absolute"] a,
+      [data-spline-watermark] {
+        display: none !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        visibility: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        position: absolute !important;
+        clip: rect(0,0,0,0) !important;
+      }
+    `);
+
+    // Also physically remove watermark DOM nodes via JS
+    mainWindow.webContents.executeJavaScript(`
+      function removeSplineWatermark() {
+        document.querySelectorAll('a[href*="spline.design"]').forEach(el => el.remove());
+        document.querySelectorAll('div, span').forEach(el => {
+          if (el.innerText && el.innerText.includes('Built with') && el.innerText.includes('Spline')) {
+            el.closest('a') ? el.closest('a').remove() : el.remove();
+          }
+        });
+      }
+      removeSplineWatermark();
+      setTimeout(removeSplineWatermark, 1000);
+      setTimeout(removeSplineWatermark, 3000);
+      setTimeout(removeSplineWatermark, 5000);
+      // Watch for late-injected watermarks
+      new MutationObserver(removeSplineWatermark)
+        .observe(document.body, { childList: true, subtree: true });
+    `);
+  });
+
+  // Open DevTools for debugging (remove in production)
+  mainWindow.webContents.openDevTools({ mode: 'detach' });
 
   mainWindow.on("close", (event) => {
     if (!isQuitting) {
