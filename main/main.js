@@ -176,11 +176,22 @@ if (!gotTheLock) {
     });
 
     ipcMain.handle('request', async (event, intent, payload) => {
+      // Build a natural language command string for the router
       let commandString = '';
-      if (intent === 'SYS_OPEN_APP') {
+
+      if (payload && payload.command) {
+        // If a raw command string is provided, use it directly
+        commandString = payload.command;
+      } else if (intent === 'SYS_OPEN_APP') {
         commandString = `open ${payload.appName}`;
+      } else if (intent === 'SYS_CLOSE_APP') {
+        commandString = `close ${payload.appName}`;
       } else if (intent === 'SYS_GET_STATUS') {
         commandString = 'system status';
+      } else if (payload && payload.appName) {
+        commandString = `${intent.toLowerCase().replace(/_/g, ' ')} ${payload.appName}`;
+      } else {
+        commandString = intent.toLowerCase().replace(/_/g, ' ');
       }
       
       const response = await routeCommand(commandString);
